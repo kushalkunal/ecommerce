@@ -16,7 +16,11 @@ import java.util.stream.Collectors;
 public class OrderResponse {
     private Long id;
     private String status;
+    private String paymentStatus;
     private BigDecimal totalAmount;
+    private BigDecimal discountAmount;
+    private BigDecimal finalAmount;
+    private String couponCode;
     private String shippingAddress;
     private List<OrderItemResponse> items;
     private LocalDateTime createdAt;
@@ -25,10 +29,15 @@ public class OrderResponse {
         List<OrderItemResponse> items = order.getItems().stream()
                 .map(OrderItemResponse::from)
                 .collect(Collectors.toList());
+        BigDecimal discount = order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO;
         return OrderResponse.builder()
                 .id(order.getId())
                 .status(order.getStatus().name())
+                .paymentStatus(order.getPaymentStatus().name())
                 .totalAmount(order.getTotalAmount())
+                .discountAmount(discount)
+                .finalAmount(order.getTotalAmount().subtract(discount))
+                .couponCode(order.getCouponCode())
                 .shippingAddress(order.getShippingAddress())
                 .items(items)
                 .createdAt(order.getCreatedAt())

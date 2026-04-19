@@ -2,6 +2,7 @@ package com.ecommerce.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.util.List;
 @Entity
 @Table(name = "products")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 public class Product {
 
     @Id
@@ -34,8 +36,16 @@ public class Product {
 
     private String imageUrl;
 
+    @Column(precision = 5, scale = 2)
+    private BigDecimal discountPercent;
+
     @Column(nullable = false)
     private boolean active = true;
+
+    /** Tenant this product belongs to. Defaults to 1 (the default tenant). */
+    @Column(nullable = false)
+    @Builder.Default
+    private Long tenantId = 1L;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

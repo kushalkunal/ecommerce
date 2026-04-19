@@ -5,11 +5,13 @@ import com.ecommerce.dto.response.CartResponse;
 import com.ecommerce.entity.Cart;
 import com.ecommerce.entity.CartItem;
 import com.ecommerce.entity.Product;
+import com.ecommerce.entity.User;
 import com.ecommerce.exception.BusinessException;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.repository.CartItemRepository;
 import com.ecommerce.repository.CartRepository;
 import com.ecommerce.repository.ProductRepository;
+import com.ecommerce.repository.UserRepository;
 import com.ecommerce.service.CartService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,20 +28,22 @@ public class CartServiceImpl implements CartService {
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
 
     @Override
-    @Cacheable(value = "cart", key = "#userId")
-    public CartResponse getCart(Long userId) {
-        Cart cart = getOrCreateCart(userId);
+    @Cacheable(value = "cart", key = "#tenantId + ':' + #userId")
+    public CartResponse getCart(Long tenantId, Long userId) {
+        Cart cart = getOrCreateCart(tenantId, userId);
         return CartResponse.from(cart);
     }
 
     @Override
+    @CacheEvict(value = "cart", key = "#tenantId + ':' + #userId")
     @Transactional
-    public CartResponse addItem(Long userId, CartItemRequest request) {
-        Cart cart = getOrCreateCart(userId);
+    public CartResponse addItem(Long tenantId, Long userId, CartItemRequest request) {
+        Cart cart = getOrCreateCart(tenantId, userId);
         Product product = productRepository.findById(request.getProductId())
-                .filter(Product::isActive)
+                .filter(p -> p.isActive() && p.getTenantId().equals(tenantId))
                 .orElseThrow(() -> new ResourceNotFoundException("Product", request.getProductId()));
 
         if (product.getStockQuantity() < request.getQuantity()) {
@@ -64,9 +68,10 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @CacheEvict(value = "cart", key = "#tenantId + ':' + #userId")
     @Transactional
-    public CartResponse updateItem(Long userId, Long itemId, Integer quantity) {
-        Cart cart = getOrCreateCart(userId);
+    public CartResponse updateItem(Long tenantId, Long userId, Long itemId, Integer quantity) {
+        Cart cart = getOrCreateCart(tenantId, userId);
         CartItem item = cartItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("CartItem", itemId));
 
@@ -88,9 +93,10 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @CacheEvict(value = "cart", key = "#tenantId + ':' + #userId")
     @Transactional
-    public CartResponse removeItem(Long userId, Long itemId) {
-        Cart cart = getOrCreateCart(userId);
+    public CartResponse removeItem(Long tenantId, Long userId, Long itemId) {
+        Cart cart = getOrCreateCart(tenantId, userId);
         CartItem item = cartItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("CartItem", itemId));
 
@@ -104,18 +110,24 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @CacheEvict(value = "cart", key = "#tenantId + ':' + #userId")
     @Transactional
-    public void clearCart(Long userId) {
-        Cart cart = getOrCreateCart(userId);
+    public void clearCart(Long tenantId, Long userId) {
+        Cart cart = getOrCreateCart(tenantId, userId);
         cart.getItems().clear();
         cartItemRepository.deleteByCartId(cart.getId());
         cartRepository.save(cart);
     }
 
-    private Cart getOrCreateCart(Long userId) {
-        return cartRepository.findByUserId(userId)
+    private Cart getOrCreateCart(Long tenantId, Long userId) {
+        return cartRepository.findByUserIdAndTenantId(userId, tenantId)
                 .orElseGet(() -> {
-                    Cart cart = Cart.builder().build();
+                    User user = userRepository.findById(userId)
+                            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+                    Cart cart = Cart.builder()
+                            .user(user)
+                            .tenantId(tenantId)
+                            .build();
                     return cartRepository.save(cart);
                 });
     }

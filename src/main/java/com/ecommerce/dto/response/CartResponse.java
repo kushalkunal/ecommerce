@@ -35,6 +35,7 @@ public class CartResponse {
         private Long id;
         private Long productId;
         private String productName;
+        private String imageUrl;
         private BigDecimal unitPrice;
         private Integer quantity;
         private BigDecimal subtotal;
@@ -44,6 +45,7 @@ public class CartResponse {
                     .id(item.getId())
                     .productId(item.getProduct().getId())
                     .productName(item.getProduct().getName())
+                    .imageUrl(item.getProduct().getImageUrl())
                     .unitPrice(item.getProduct().getPrice())
                     .quantity(item.getQuantity())
                     .subtotal(item.getSubtotal())

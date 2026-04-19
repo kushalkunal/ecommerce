@@ -1,5 +1,6 @@
 package com.ecommerce.util;
 
+import com.ecommerce.entity.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -18,6 +19,12 @@ import java.util.function.Function;
 @Slf4j
 public class JwtUtil {
 
+    /** JWT claim key for the tenant the token was issued for. */
+    public static final String CLAIM_TENANT_ID = "tenantId";
+
+    /** JWT claim key for the user's role. */
+    public static final String CLAIM_ROLE = "role";
+
     @Value("${jwt.secret}")
     private String secretKey;
 
@@ -31,12 +38,36 @@ public class JwtUtil {
         return extractClaim(token, Claims::getSubject);
     }
 
+    /**
+     * Extracts the {@code tenantId} claim embedded at token-generation time.
+     * Returns {@code null} if the claim is absent (e.g. legacy tokens).
+     */
+    public Long extractTenantId(String token) {
+        try {
+            Object raw = extractAllClaims(token).get(CLAIM_TENANT_ID);
+            if (raw instanceof Number n) return n.longValue();
+        } catch (Exception e) {
+            log.debug("Could not extract tenantId from token: {}", e.getMessage());
+        }
+        return null;
+    }
+
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         return claimsResolver.apply(extractAllClaims(token));
     }
 
+    /**
+     * Generates an access token.  If {@code userDetails} is a {@link User},
+     * embeds {@code tenantId} and {@code role} as private claims so that
+     * every downstream component can validate tenant ownership without a DB hit.
+     */
     public String generateToken(UserDetails userDetails) {
-        return generateToken(new HashMap<>(), userDetails);
+        Map<String, Object> claims = new HashMap<>();
+        if (userDetails instanceof User user) {
+            claims.put(CLAIM_TENANT_ID, user.getTenantId());
+            claims.put(CLAIM_ROLE, user.getRole().name());
+        }
+        return generateToken(claims, userDetails);
     }
 
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {

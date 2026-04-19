@@ -2,6 +2,7 @@ package com.ecommerce.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.util.List;
 @Entity
 @Table(name = "orders")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Filter(name = "tenantFilter", condition = "tenant_id = :tenantId")
 public class Order {
 
     @Id
@@ -33,10 +35,30 @@ public class Order {
 
     private String shippingAddress;
 
+    @Column(name = "stripe_payment_intent_id")
+    private String stripePaymentIntentId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    @Builder.Default
+    private PaymentStatus paymentStatus = PaymentStatus.UNPAID;
+
+    @Column(length = 50)
+    private String couponCode;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    /** Tenant this order belongs to. */
+    @Column(nullable = false)
+    @Builder.Default
+    private Long tenantId = 1L;
 
     @PrePersist
     protected void onCreate() {
@@ -49,5 +71,9 @@ public class Order {
 
     public enum OrderStatus {
         PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+    }
+
+    public enum PaymentStatus {
+        UNPAID, PAID, REFUNDED
     }
 }

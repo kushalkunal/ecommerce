@@ -9,13 +9,13 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductService {
-    ProductResponse createProduct(ProductRequest request);
-    ProductResponse getProductById(Long id);
-    Page<ProductResponse> getAllProducts(Pageable pageable);
-    Page<ProductResponse> getProductsByCategory(String category, Pageable pageable);
-    Page<ProductResponse> searchProducts(String keyword, Pageable pageable);
-    List<ProductResponse> getProductsByPriceRange(BigDecimal min, BigDecimal max);
-    ProductResponse updateProduct(Long id, ProductRequest request);
-    void deleteProduct(Long id);
-    List<String> getAllCategories();
+    ProductResponse createProduct(Long tenantId, ProductRequest request);
+    ProductResponse getProductById(Long tenantId, Long id);
+    Page<ProductResponse> getAllProducts(Long tenantId, Pageable pageable);
+    Page<ProductResponse> getProductsByCategory(Long tenantId, String category, Pageable pageable);
+    Page<ProductResponse> searchProducts(Long tenantId, String keyword, Pageable pageable);
+    List<ProductResponse> getProductsByPriceRange(Long tenantId, BigDecimal min, BigDecimal max);
+    ProductResponse updateProduct(Long tenantId, Long id, ProductRequest request);
+    void deleteProduct(Long tenantId, Long id);
+    List<String> getAllCategories(Long tenantId);
 }

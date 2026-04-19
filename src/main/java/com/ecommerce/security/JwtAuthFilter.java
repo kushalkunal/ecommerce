@@ -7,22 +7,35 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Validates the Bearer JWT on every inbound request.
+ *
+ * <p>After a successful validation, two things are stored for downstream use:
+ * <ol>
+ *   <li>The {@link org.springframework.security.core.Authentication} is placed in the
+ *       {@link SecurityContextHolder} so Spring Security can enforce role checks.</li>
+ *   <li>The {@code tenantId} embedded inside the JWT claim is stored as the request
+ *       attribute {@code "jwtTenantId"} so that {@code TenantInterceptor} can validate
+ *       it against the {@code {tenant}} path variable <em>without</em> trusting
+ *       client-supplied input.</li>
+ * </ol>
+ */
 @RequiredArgsConstructor
 @Slf4j
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    /** Request attribute name carrying the tenantId extracted from the JWT claim. */
+    public static final String ATTR_JWT_TENANT_ID = "jwtTenantId";
 
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
@@ -53,6 +66,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+
+                    // ── Store tenantId claim so TenantInterceptor can cross-check ──
+                    Long jwtTenantId = jwtUtil.extractTenantId(jwt);
+                    if (jwtTenantId != null) {
+                        request.setAttribute(ATTR_JWT_TENANT_ID, jwtTenantId);
+                    }
                 }
             }
         } catch (Exception e) {

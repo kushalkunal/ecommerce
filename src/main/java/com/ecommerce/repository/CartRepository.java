@@ -7,5 +7,6 @@ import java.util.Optional;
 
 @Repository
 public interface CartRepository extends JpaRepository<Cart, Long> {
+    Optional<Cart> findByUserIdAndTenantId(Long userId, Long tenantId);
     Optional<Cart> findByUserId(Long userId);
 }

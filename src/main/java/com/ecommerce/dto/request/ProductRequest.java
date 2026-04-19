@@ -30,4 +30,8 @@ public class ProductRequest {
 
     @Schema(description = "Product image URL", example = "https://example.com/image.jpg")
     private String imageUrl;
+
+    @DecimalMin("0") @DecimalMax("100")
+    @Schema(description = "Discount percentage (0-100)", example = "10.00")
+    private java.math.BigDecimal discountPercent;
 }

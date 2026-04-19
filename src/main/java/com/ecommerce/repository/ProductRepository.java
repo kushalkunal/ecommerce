@@ -14,21 +14,27 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    Page<Product> findByActiveTrue(Pageable pageable);
+    long countByTenantId(Long tenantId);
 
-    Page<Product> findByCategoryAndActiveTrue(String category, Pageable pageable);
+    Page<Product> findByActiveTrueAndTenantId(Long tenantId, Pageable pageable);
 
-    @Query("SELECT p FROM Product p WHERE p.active = true AND " +
+    Page<Product> findByCategoryAndActiveTrueAndTenantId(String category, Long tenantId, Pageable pageable);
+
+    @Query("SELECT p FROM Product p WHERE p.tenantId = :tenantId AND p.active = true AND " +
            "(LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')))")
-    Page<Product> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+    Page<Product> searchByKeywordAndTenantId(@Param("keyword") String keyword,
+                                              @Param("tenantId") Long tenantId,
+                                              Pageable pageable);
 
-    @Query("SELECT p FROM Product p WHERE p.active = true AND " +
+    @Query("SELECT p FROM Product p WHERE p.tenantId = :tenantId AND p.active = true AND " +
            "p.price BETWEEN :minPrice AND :maxPrice")
-    List<Product> findByPriceRange(@Param("minPrice") BigDecimal minPrice,
-                                   @Param("maxPrice") BigDecimal maxPrice);
+    List<Product> findByPriceRangeAndTenantId(@Param("minPrice") BigDecimal minPrice,
+                                               @Param("maxPrice") BigDecimal maxPrice,
+                                               @Param("tenantId") Long tenantId);
 
-    List<Product> findByCategoryAndActiveTrue(String category);
+    @Query("SELECT DISTINCT p.category FROM Product p WHERE p.tenantId = :tenantId AND p.active = true")
+    List<String> findDistinctCategoryByActiveTrueAndTenantId(@Param("tenantId") Long tenantId);
 
-    List<String> findDistinctCategoryByActiveTrue();
+
 }
