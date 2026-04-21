@@ -145,7 +145,7 @@ docker run -p 8080:8080 --env-file .env $DOCKER_USERNAME/ecommerce-app:latest
 
 ### Build and push to DockerHub
 ```bash
-bash build-and-push.sh
+bash build.sh
 ```
 
 ### Pull from DockerHub
