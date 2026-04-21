@@ -1,4 +1,4 @@
-# E-Commerce Platform — Backend API
+# Nexra — Multi-Tenant SaaS Retail Platform
 
 Spring Boot 3.2 · Java 21 · PostgreSQL · JWT · Flyway · OpenAPI/Swagger · Gmail SMTP
 
@@ -22,8 +22,6 @@ DB_PASSWORD=your_db_password
 JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
 MAIL_USERNAME=your-gmail@gmail.com
 MAIL_PASSWORD=your-16-char-app-password
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_PUBLISHABLE_KEY=pk_test_...
 DOCKER_USERNAME=your-dockerhub-username
 APP_VERSION=1.0.0
 ```
@@ -50,7 +48,8 @@ mvn spring-boot:run
 
 | URL | Description |
 |-----|-------------|
-| `http://localhost:8081` | API base |
+| `http://localhost:8080` | API base (local `mvn` run) |
+| `http://localhost:8080` | API base (Docker) |
 | `http://localhost:8081/swagger-ui.html` | Swagger UI (3 groups) |
 | `http://localhost:8081/actuator/health` | Health check |
 
@@ -113,7 +112,6 @@ POST /system/auth/login
 | Orders | POST | `/orders/{id}/cancel` | USER |
 | Wishlist | GET/POST/DELETE | `/wishlist/**` | USER |
 | Coupons | GET/POST/PUT/DELETE | `/coupons/**` | TENANT_ADMIN |
-| Payments | POST | `/payments/**` | USER |
 | Users | GET/PUT | `/users/me` | USER |
 | Admin | GET/PUT | `/admin/**` | TENANT_ADMIN |
 
@@ -141,13 +139,18 @@ The `docker-compose.yml` includes a healthcheck on `/actuator/health` with a 60 
 
 ### Build image manually
 ```bash
-docker build -t ecommerce-api:latest .
-docker run -p 8081:8081 --env-file .env ecommerce-api:latest
+docker build -t $DOCKER_USERNAME/ecommerce-app:latest .
+docker run -p 8080:8080 --env-file .env $DOCKER_USERNAME/ecommerce-app:latest
+```
+
+### Build and push to DockerHub
+```bash
+bash build-and-push.sh
 ```
 
 ### Pull from DockerHub
 ```bash
-docker pull ${DOCKER_USERNAME}/ecommerce-app:${APP_VERSION}
+docker pull $DOCKER_USERNAME/ecommerce-app:$APP_VERSION
 ```
 
 ---
@@ -166,13 +169,6 @@ docker pull ${DOCKER_USERNAME}/ecommerce-app:${APP_VERSION}
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
 | `MAIL_USERNAME` | *(empty)* | Gmail address for SMTP |
 | `MAIL_PASSWORD` | *(empty)* | Gmail App Password (16 chars) |
-| `CACHE_TYPE` | `simple` | `simple` (in-memory) or `redis` |
-| `REDIS_HOST` | `localhost` | Redis host (only if CACHE_TYPE=redis) |
-| `REDIS_PORT` | `6379` | Redis port |
-| `REDIS_PASSWORD` | *(empty)* | Redis password |
-| `STRIPE_SECRET_KEY` | `sk_test_placeholder` | Stripe secret key |
-| `STRIPE_PUBLISHABLE_KEY` | `pk_test_placeholder` | Stripe publishable key |
-| `STRIPE_WEBHOOK_SECRET` | *(empty)* | Stripe webhook signing secret |
 
 ---
 

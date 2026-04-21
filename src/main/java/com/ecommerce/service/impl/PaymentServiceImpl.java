@@ -57,7 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .setCurrency(currency.toLowerCase())
                     .addPaymentMethodType("card")
                     .putMetadata("userId", userId.toString())
-                    .setDescription("ShopZone Order")
+                    .setDescription("Nexra Order")
                     .build();
 
             PaymentIntent intent = PaymentIntent.create(params);

@@ -41,7 +41,7 @@ public class EmailServiceImpl implements EmailService {
     public EmailServiceImpl(
             JavaMailSender mailSender,
             @Value("${spring.mail.username:}") String mailUsername,
-            @Value("${email.from-name:ShopZone}") String fromName,
+            @Value("${email.from-name:Nexra}") String fromName,
             @Value("${app.base-url:http://localhost:3000}") String appBaseUrl) {
         this.mailSender  = mailSender;
         this.fromAddress = fromName + " <" + mailUsername + ">";
@@ -60,7 +60,7 @@ public class EmailServiceImpl implements EmailService {
               <div style="max-width:480px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;
                           box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:36px 40px;text-align:center;">
-                  <h1 style="color:#fff;margin:0;font-size:28px;font-weight:700;">ðŸ›ï¸ ShopZone</h1>
+                  <h1 style="color:#fff;margin:0;font-size:28px;font-weight:700;">ðŸ›ï¸ Nexra</h1>
                 </div>
                 <div style="padding:40px;text-align:center;">
                   <h2 style="color:#1e293b;margin:0 0 8px;">Verify Your Email</h2>
@@ -76,7 +76,7 @@ public class EmailServiceImpl implements EmailService {
                     If you didn't request this, you can safely ignore this email.
                   </p>
                   <hr style="border:none;border-top:1px solid #e2e8f0;margin:32px 0 16px;">
-                  <p style="color:#cbd5e1;font-size:11px;margin:0;">Â© 2026 ShopZone â€” Do not share this code.</p>
+                  <p style="color:#cbd5e1;font-size:11px;margin:0;">Â© 2026 Nexra â€” Do not share this code.</p>
                 </div>
               </div>
             </body>
@@ -85,7 +85,7 @@ public class EmailServiceImpl implements EmailService {
 
         // Also log OTP so local dev works without real Gmail credentials
         log.info("OTP for {} â†’ {} (check email if SMTP is configured)", toEmail, otp);
-        send(toEmail, "Your ShopZone verification code: " + otp, html);
+        send(toEmail, "Your Nexra verification code: " + otp, html);
     }
 
     // â”€â”€ Welcome â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -100,12 +100,12 @@ public class EmailServiceImpl implements EmailService {
               <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;
                           box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:48px 40px;text-align:center;">
-                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ ShopZone</h1>
+                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ Nexra</h1>
                   <p style="color:#c7d2fe;margin:8px 0 0;">Your one-stop shopping destination</p>
                 </div>
                 <div style="padding:40px;">
                   <h2 style="color:#1e293b;margin:0 0 16px;">Welcome, %s! ðŸŽ‰</h2>
-                  <p style="color:#475569;line-height:1.7;">We're thrilled to have you join ShopZone. Your account is verified and ready to go.</p>
+                  <p style="color:#475569;line-height:1.7;">We're thrilled to have you join Nexra. Your account is verified and ready to go.</p>
                   <div style="background:#f0fdf4;border:2px dashed #22c55e;border-radius:12px;
                               padding:20px;text-align:center;margin:24px 0;">
                     <p style="color:#166534;font-size:14px;margin:0 0 8px;font-weight:600;">WELCOME COUPON</p>
@@ -120,7 +120,7 @@ public class EmailServiceImpl implements EmailService {
                   </div>
                   <hr style="border:none;border-top:1px solid #e2e8f0;margin:32px 0;">
                   <p style="color:#94a3b8;font-size:12px;text-align:center;margin:0;">
-                    Â© 2026 ShopZone. You received this because you created an account.
+                    Â© 2026 Nexra. You received this because you created an account.
                   </p>
                 </div>
               </div>
@@ -128,7 +128,7 @@ public class EmailServiceImpl implements EmailService {
             </html>
             """.formatted(firstName, appBaseUrl);
 
-        send(toEmail, "Welcome to ShopZone! ðŸŽ‰", html);
+        send(toEmail, "Welcome to Nexra! ðŸŽ‰", html);
     }
 
     // â”€â”€ Order Emails â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -165,7 +165,7 @@ public class EmailServiceImpl implements EmailService {
               <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;
                           box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:48px 40px;text-align:center;">
-                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ ShopZone</h1>
+                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ Nexra</h1>
                 </div>
                 <div style="padding:40px;">
                   <div style="text-align:center;margin-bottom:32px;">
@@ -223,7 +223,7 @@ public class EmailServiceImpl implements EmailService {
               <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;
                           box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:48px 40px;text-align:center;">
-                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ ShopZone</h1>
+                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ Nexra</h1>
                 </div>
                 <div style="padding:40px;text-align:center;">
                   <div style="font-size:64px;margin-bottom:16px;">%s</div>
@@ -255,7 +255,7 @@ public class EmailServiceImpl implements EmailService {
               <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;
                           box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:48px 40px;text-align:center;">
-                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ ShopZone</h1>
+                  <h1 style="color:#fff;margin:0;font-size:32px;font-weight:700;">ðŸ›ï¸ Nexra</h1>
                 </div>
                 <div style="padding:40px;">
                   <h2 style="color:#1e293b;margin:0 0 16px;">Reset Your Password ðŸ”</h2>
@@ -274,13 +274,13 @@ public class EmailServiceImpl implements EmailService {
                     If you didn't request this, ignore this email. Your password will not change.
                   </p>
                   <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
-                  <p style="color:#94a3b8;font-size:12px;text-align:center;margin:0;">Â© 2026 ShopZone</p>
+                  <p style="color:#94a3b8;font-size:12px;text-align:center;margin:0;">Â© 2026 Nexra</p>
                 </div>
               </div>
             </body></html>
             """.formatted(firstName, resetUrl);
 
-        send(toEmail, "Reset Your ShopZone Password ðŸ”", html);
+        send(toEmail, "Reset Your Nexra Password ðŸ”", html);
     }
 
     // â”€â”€ Internal send â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
