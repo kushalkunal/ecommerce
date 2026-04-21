@@ -11,7 +11,7 @@ Spring Boot 3.2 · Java 21 · PostgreSQL · JWT · Flyway · OpenAPI/Swagger · 
 - Maven 3.9+
 - PostgreSQL (local) or a Supabase project
 
-### 1. Configure environment
+### 1. Configure environment   
 
 Create a `.env` file in the `ecommerce/` project root:
 
