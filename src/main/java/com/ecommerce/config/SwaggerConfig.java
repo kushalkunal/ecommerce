@@ -25,16 +25,18 @@ public class SwaggerConfig {
                                 REST API for E-Commerce Platform.
                                 
                                 **Features:**
-                                - JWT Authentication (register / login / refresh token)
-                                - Product Catalog with Redis caching
-                                - Shopping Cart management
-                                - Order placement and tracking
-                                - Role-based access: CUSTOMER and ADMIN
+                                - JWT Authentication (register with OTP / login / refresh token)
+                                - Multi-tenant storefront support
+                                - Product catalog with categories and search
+                                - Shopping cart, orders, payments (Stripe)
+                                - Wishlist, reviews, coupons
+                                
+                                **Roles:** `SYSTEM` (platform) · `TENANT_ADMIN` · `USER`
                                 
                                 **Authentication:**
-                                1. Call `POST /api/auth/login` to get a JWT token
-                                2. Click **Authorize** button above and paste: `<your_token>`
-                                3. All secured endpoints will use it automatically
+                                1. `POST /api/{tenantId}/auth/register` → receive OTP by email
+                                2. `POST /api/{tenantId}/auth/verify-registration` → get JWT
+                                3. Click **Authorize** and paste your token
                                 """)
                         .version("1.0.0")
                         .contact(new Contact()
@@ -54,18 +56,26 @@ public class SwaggerConfig {
                                         .description("Paste your JWT access token here")));
     }
     @Bean
-    public GroupedOpenApi v1Apis() {
+    public GroupedOpenApi tenantApis() {
         return GroupedOpenApi.builder()
-                .group("V1")
-                .pathsToMatch("/ecom/v1/**")
+                .group("Tenant APIs")
+                .pathsToMatch("/api/**")
                 .build();
     }
 
     @Bean
-    public GroupedOpenApi allApis() {
+    public GroupedOpenApi systemApis() {
         return GroupedOpenApi.builder()
-                .group("All")
-                .pathsToMatch("/ecom/**")
+                .group("System APIs")
+                .pathsToMatch("/system/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi actuatorApis() {
+        return GroupedOpenApi.builder()
+                .group("Health & Monitoring")
+                .pathsToMatch("/actuator/**")
                 .build();
     }
 }

@@ -30,7 +30,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductResponse createProduct(ProductRequest request) {
+    public ProductResponse createProduct(Long tenantId, ProductRequest request) {
         Product product = Product.builder()
                 .name(request.getName())
                 .description(request.getDescription())
@@ -38,47 +38,50 @@ public class ProductServiceImpl implements ProductService {
                 .stockQuantity(request.getStockQuantity())
                 .category(request.getCategory())
                 .imageUrl(request.getImageUrl())
+                .discountPercent(request.getDiscountPercent())
                 .active(true)
+                .tenantId(tenantId)
                 .build();
         return ProductResponse.from(productRepository.save(product));
     }
 
     @Override
-    public ProductResponse getProductById(Long id) {
-        log.debug("Fetching product {} from DB (cache miss)", id);
+    public ProductResponse getProductById(Long tenantId, Long id) {
+        log.debug("Fetching product {} for tenant {} from DB (cache miss)", id, tenantId);
         return productRepository.findById(id)
-                .filter(Product::isActive)
+                .filter(p -> p.isActive() && p.getTenantId().equals(tenantId))
                 .map(ProductResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
     }
 
     @Override
-    public Page<ProductResponse> getAllProducts(Pageable pageable) {
-        return productRepository.findByActiveTrue(pageable).map(ProductResponse::from);
+    public Page<ProductResponse> getAllProducts(Long tenantId, Pageable pageable) {
+        return productRepository.findByActiveTrueAndTenantId(tenantId, pageable).map(ProductResponse::from);
     }
 
     @Override
-    public Page<ProductResponse> getProductsByCategory(String category, Pageable pageable) {
-        return productRepository.findByCategoryAndActiveTrue(category, pageable)
+    public Page<ProductResponse> getProductsByCategory(Long tenantId, String category, Pageable pageable) {
+        return productRepository.findByCategoryAndActiveTrueAndTenantId(category, tenantId, pageable)
                 .map(ProductResponse::from);
     }
 
     @Override
-    public Page<ProductResponse> searchProducts(String keyword, Pageable pageable) {
-        return productRepository.searchByKeyword(keyword, pageable).map(ProductResponse::from);
+    public Page<ProductResponse> searchProducts(Long tenantId, String keyword, Pageable pageable) {
+        return productRepository.searchByKeywordAndTenantId(keyword, tenantId, pageable).map(ProductResponse::from);
     }
 
     @Override
-    public List<ProductResponse> getProductsByPriceRange(BigDecimal min, BigDecimal max) {
-        return productRepository.findByPriceRange(min, max).stream()
+    public List<ProductResponse> getProductsByPriceRange(Long tenantId, BigDecimal min, BigDecimal max) {
+        return productRepository.findByPriceRangeAndTenantId(min, max, tenantId).stream()
                 .map(ProductResponse::from)
                 .collect(Collectors.toList());
     }
 
     @Override
     @Transactional
-    public ProductResponse updateProduct(Long id, ProductRequest request) {
+    public ProductResponse updateProduct(Long tenantId, Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
+                .filter(p -> p.getTenantId().equals(tenantId))
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
 
         product.setName(request.getName());
@@ -87,21 +90,23 @@ public class ProductServiceImpl implements ProductService {
         product.setStockQuantity(request.getStockQuantity());
         product.setCategory(request.getCategory());
         product.setImageUrl(request.getImageUrl());
+        product.setDiscountPercent(request.getDiscountPercent());
 
         return ProductResponse.from(productRepository.save(product));
     }
 
     @Override
     @Transactional
-    public void deleteProduct(Long id) {
+    public void deleteProduct(Long tenantId, Long id) {
         Product product = productRepository.findById(id)
+                .filter(p -> p.getTenantId().equals(tenantId))
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
-        product.setActive(false);      // soft delete
+        product.setActive(false);
         productRepository.save(product);
     }
 
     @Override
-    public List<String> getAllCategories() {
-        return productRepository.findDistinctCategoryByActiveTrue();
+    public List<String> getAllCategories(Long tenantId) {
+        return productRepository.findDistinctCategoryByActiveTrueAndTenantId(tenantId);
     }
 }

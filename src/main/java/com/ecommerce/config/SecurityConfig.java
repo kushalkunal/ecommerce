@@ -22,6 +22,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -31,6 +32,7 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
+    private final CorsConfigurationSource corsConfigurationSource;
 
     @Bean
     public JwtAuthFilter jwtAuthFilter() {
@@ -41,17 +43,28 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
-                        .requestMatchers("/ecom/v1/api/auth/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/ecom/v1/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
-                        // Admin only
-                        .requestMatchers(HttpMethod.POST, "/ecom/v1/api/products/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/ecom/v1/api/products/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/ecom/v1/api/products/**").hasRole("ADMIN")
-                        .requestMatchers("/ecom/v1/api/admin/**").hasRole("ADMIN")
-                        // Authenticated users
+                        // ── Public: auth (login / register / password reset) ──────────────
+                        .requestMatchers("/api/*/auth/**").permitAll()
+                        // ── Public: system user login (to get SYSTEM JWT) ─────────────────
+                        .requestMatchers("/system/auth/login").permitAll()
+                        // ── Public: Swagger / actuator ────────────────────────────────────
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        // ── Public: Stripe webhook, storefront info, product browsing ──────
+                        .requestMatchers("/api/*/payments/webhook").permitAll()
+                        .requestMatchers("/api/*/store/info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/*/products/**").permitAll()
+                        // ── SYSTEM only: platform-level tenant management ─────────────────
+                        .requestMatchers("/system/**").hasRole("SYSTEM")
+                        // ── TENANT_ADMIN only: admin panel within a tenant ────────────────
+                        .requestMatchers("/api/*/admin/**").hasRole("TENANT_ADMIN")
+                        // ── TENANT_ADMIN only: product write operations ───────────────────
+                        .requestMatchers(HttpMethod.POST,   "/api/*/products/**").hasRole("TENANT_ADMIN")
+                        .requestMatchers(HttpMethod.PUT,    "/api/*/products/**").hasRole("TENANT_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/*/products/**").hasRole("TENANT_ADMIN")
+                        // ── All other endpoints: must be authenticated ────────────────────
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
